@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Happy Valentine’s Day ❤️</title>
+<style>
+  * { margin:0; padding:0; box-sizing:border-box; }
+  body, html { height:100%; font-family:Arial,sans-serif; background: linear-gradient(135deg,#ffe6f0,#ffccd5); overflow-x:hidden; }
+
+  /* Form styling */
+  #form-container {
+    display:flex; flex-direction:column; align-items:center; justify-content:center; height:100vh; text-align:center; padding:0 20px;
+  }
+  input[type="text"], input[type="file"] {
+    padding:12px 15px; margin:10px 0; font-size:16px; border-radius:8px; border:1px solid #ff80ab; width:100%; max-width:300px;
+  }
+  button {
+    padding:14px 30px; font-size:18px; border-radius:8px; border:none; background:#ff4d94; color:white; cursor:pointer; transition:0.3s; margin-top:10px;
+  }
+  button:hover { background:#ff1a75; }
+
+  /* Animation container */
+  #animation-container {
+    display:none; position:relative; width:100%; min-height:100vh; display:flex; justify-content:center; align-items:center; overflow:hidden;
+  }
+
+  /* Petals */
+  .petal {
+    position:absolute; width:25px; height:25px; background:url('https://i.ibb.co/7YpWnGx/rose-petal.png') no-repeat center/contain; pointer-events:none;
+    will-change:transform,opacity; animation:fall linear infinite;
+  }
+  @keyframes fall {
+    0% { transform: translateY(-50px) rotate(0deg); opacity:1; }
+    100% { transform: translateY(100vh) rotate(360deg); opacity:0; }
+  }
+
+  /* Content layout */
+  #content {
+    display:flex; flex-wrap:wrap; align-items:center; justify-content:center; gap:20px; z-index:10; max-width:900px; padding:20px;
+  }
+  #user-photo {
+    width:180px; height:180px; border-radius:50%; object-fit:cover; border:4px solid #ff4d94; flex-shrink:0; transition:transform 0.5s;
+    animation: heartbeat 2s infinite;
+  }
+  @keyframes heartbeat {
+    0%,100% { transform: scale(1); }
+    25%,75% { transform: scale(1.05); }
+    50% { transform: scale(1.1); }
+  }
+  #text-container { max-width:600px; color:#ff0066; }
+  #user-name-display { font-size:26px; font-weight:bold; text-transform:uppercase; margin-bottom:12px; }
+  #message { font-size:16px; line-height:1.6; white-space:pre-wrap; }
+
+  /* Responsive */
+  @media(max-width:600px){
+    #user-photo{width:140px;height:140px;}
+    #user-name-display{font-size:22px;text-align:center;}
+    #message{font-size:15px;text-align:center;}
+    #content{flex-direction:column;}
+  }
+</style>
+</head>
+<body>
+
+<div id="form-container">
+  <h1 style="color:#e91e63;">Enter Your Full Name</h1>
+  <input type="text" id="user-name" placeholder="Your Name Here" required><br>
+  <input type="file" id="user-image" accept="image/*" required><br>
+  <button id="start-btn">Start</button>
+</div>
+
+<div id="animation-container">
+  <div id="content">
+    <img id="user-photo" src="" alt="Your Photo">
+    <div id="text-container">
+      <div id="user-name-display"></div>
+      <div id="message"></div>
+    </div>
+  </div>
+</div>
+
+<!-- Background Music -->
+<audio id="bg-music" loop>
+  <source src="https://cdn.pixabay.com/download/audio/2022/02/23/audio_93b60519c6.mp3?filename=romantic-piano-110645.mp3" type="audio/mpeg">
+</audio>
+
+<script>
+const startBtn=document.getElementById('start-btn');
+const userNameInput=document.getElementById('user-name');
+const userImageInput=document.getElementById('user-image');
+const formContainer=document.getElementById('form-container');
+const animationContainer=document.getElementById('animation-container');
+const userPhoto=document.getElementById('user-photo');
+const userNameDisplay=document.getElementById('user-name-display');
+const messageEl=document.getElementById('message');
+const bgMusic=document.getElementById('bg-music');
+
+startBtn.addEventListener('click',()=>{
+  const name=userNameInput.value.trim();
+  const file=userImageInput.files[0];
+  if(!name||!file){alert('Please enter your name and select a photo.'); return;}
+
+  const reader=new FileReader();
+  reader.onload=function(e){
+    userPhoto.src=e.target.result;
+    userNameDisplay.textContent=name.toUpperCase();
+
+    const messageText=`Sometimes I wonder what I did to deserve someone as loyal, caring, and pure-hearted as you, ${name}.
+You’ve become a part of my world that I can’t imagine living without — my peace, my comfort, my closest person.
+You’ve become my peace 🕊️, my comfort 🌸, my closest person 💕
+The way you care for me and stay by my side with so much love 💖 touches my heart more than I can say 💌
+With you, everything feels softer, safer, and more beautiful 🌹
+I fall for you more each day 😍 and cherish every moment with you ⏳💞
+You’re not just special — you’re everything to me 💘
+I love you endlessly, today and always ❤️✨.
+میری دنیا کی ہر خوشی تم سے جڑی ہے
+میری ہر دعا میں تمہاری ہی کمی پوری ہوتی ہے
+وفا، محبت، سکون—سب تم سے ملا
+تم ہو تو میرا ہر لمحہ خوبصورت ہوتا ہے 💖`;
+
+    messageEl.textContent=messageText;
+    formContainer.style.display='none';
+    animationContainer.style.display='flex';
+    createPetals(50);
+
+    // Play music after user gesture (iOS & Android)
+    bgMusic.volume=0;
+    bgMusic.play().then(()=>{
+      let vol=0;
+      const fade=setInterval(()=>{
+        vol+=0.01;
+        if(vol>=0.5){vol=0.5; clearInterval(fade);}
+        bgMusic.volume=vol;
+      },100);
+    }).catch(e=>console.log('Music requires user interaction.'));
+  };
+  reader.readAsDataURL(file);
+});
+
+function createPetals(num){
+  for(let i=0;i<num;i++){
+    const petal=document.createElement('div');
+    petal.classList.add('petal');
+    petal.style.left=Math.random()*window.innerWidth+'px';
+    petal.style.animationDuration=(Math.random()*3+5)+'s';
+    petal.style.transform=`rotate(${Math.random()*360}deg) scale(${Math.random()*0.6+0.4})`;
+    document.body.appendChild(petal);
+    petal.addEventListener('animationend',()=>petal.remove());
+  }
+}
+</script>
+
+</body>
+</html>
